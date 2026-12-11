@@ -1,0 +1,15 @@
+{
+  "fragment": "page-bad-a",
+  "stock": "cotton",
+  "samples": [
+    {
+      "coupon": "pa",
+      "revision": 1,
+      "previous": 1,
+      "effort": 0,
+      "depth": 2,
+      "weight": 1,
+      "visible": true
+    }
+  ]
+}

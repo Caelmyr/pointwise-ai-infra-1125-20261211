@@ -1,0 +1,24 @@
+{
+  "fragment": "page-mask",
+  "stock": "cotton",
+  "samples": [
+    {
+      "coupon": null,
+      "revision": null,
+      "previous": null,
+      "effort": null,
+      "depth": null,
+      "weight": null,
+      "visible": false
+    },
+    {
+      "coupon": "pa",
+      "revision": 9,
+      "previous": 99,
+      "effort": 99,
+      "depth": 99,
+      "weight": 99,
+      "visible": false
+    }
+  ]
+}

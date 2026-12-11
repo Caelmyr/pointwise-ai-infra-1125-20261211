@@ -1,0 +1,943 @@
+################ 0. evidence invariance matrix (two task proofs) ################
+
+===================================================================
+$ ./run --home work/gsb shift-proofs
+===================================================================
+  wls=1/2 naive_unweighted_mean=5/8 invariant=True
+  PASS proofs-invariant             invariant_evidence_and_coefficient = True
+  PASS proofs-wls                   wls_coefficient = 1/2
+  PASS proofs-naive                 naive_unweighted_ratio_mean = 5/8
+################ 1. plate room: WLS issue, export, cold install, real [3,4] ################
+
+===================================================================
+$ ./run --home work/gsb/lab pattern /workspace/scenarios/gsb/pattern-delivery.json
+===================================================================
+  state=recorded
+
+===================================================================
+$ ./run --home work/gsb/lab receive gsb-delivery /workspace/scenarios/gsb/page-pa.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab receive gsb-delivery /workspace/scenarios/gsb/page-pb.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab fit gsb-delivery
+===================================================================
+  fit memory=1/2 (weighted-least-squares) squares=24 cross=12 min_sse=3
+  evidence=8462711217914e2e…
+  PASS delivery-fit-memory          memory = 1/2
+  PASS delivery-fit-cross           joint_statistics.cross = 12
+  PASS delivery-fit-squares         joint_statistics.incoming_squared = 24
+
+===================================================================
+$ ./run --home work/gsb/lab issue gsb-delivery preserve
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/lab export gsb-delivery /workspace/work/gsb/bands/gsb-delivery.json
+===================================================================
+  {"depth_span": ["3", "4"], "edition": "gsb-delivery", "evidence": "8462711217914e2e46b2d6c466a3af658e7f7aabe339b54b3a261307e9f5c243", "limit": "4", "memory": "1/2", "mode": "preserve", "positions": 2, "sample_count": 2, "stock": "cotton", "tape": "c4df5d87a6f337726bf2ac098fbe7286a9bc0051130287788e580a999093f2db"}
+
+===================================================================
+$ ./run --home work/gsb/lab receive gsb-delivery /workspace/scenarios/gsb/page-pa.json
+===================================================================
+  state=replayed
+  PASS resend-state                 state = replayed
+
+===================================================================
+$ ./run --home work/gsb/lab receive gsb-delivery /workspace/scenarios/gsb/page-mask.json
+===================================================================
+  state=accepted
+  PASS mask-count                   masked = 2
+
+===================================================================
+$ ./run --home work/gsb/lab fit gsb-delivery
+===================================================================
+  fit memory=1/2 (weighted-least-squares) squares=24 cross=12 min_sse=3
+  evidence=8462711217914e2e…
+  PASS mask-fit-memory              memory = 1/2
+  PASS mask-evidence-same           evidence = 8462711217914e2e46b2d6c466a3af658e7f7aabe339b54b3a261307e9f5c243
+
+===================================================================
+$ ./run --home work/gsb/lab check-latest gsb-delivery
+===================================================================
+  {"adopted": "8462711217914e2e46b2d6c466a3af658e7f7aabe339b54b3a261307e9f5c243", "current": "8462711217914e2e46b2d6c466a3af658e7f7aabe339b54b3a261307e9f5c243", "edition": "gsb-delivery", "same_evidence": true}
+  PASS latest-same                  same_evidence = True
+
+===================================================================
+$ ./run --home work/gsb/bench-delivery install /workspace/work/gsb/bands/gsb-delivery.json
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/bench-delivery mount /workspace/scenarios/gsb/setup-delivery.json
+===================================================================
+  state=mounted
+  pos=0
+  last=2
+  product_last=2
+  blanks=0
+  pulse=0
+  PASS mount-initial                last = 2
+
+===================================================================
+$ ./run --home work/gsb/bench-delivery press /workspace/scenarios/gsb/req-delivery.json
+===================================================================
+  state=pressed
+  plan efforts=['2', '3'] peak=3 assumed=2 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['3', '4']
+  actual_readback=['3', '4'] meets=True
+  before={"blanks": 0, "entered": false, "last": "2", "pos": 0, "product_last": "2", "pulse": 0}
+  after={"blanks": 0, "entered": true, "last": "3", "pos": 2, "product_last": "3", "pulse": 2}
+  PASS delivery-state               state = pressed
+  PASS delivery-actual              actual = ["3", "4"]
+  PASS delivery-efforts             plan.efforts = ["2", "3"]
+  PASS delivery-pos                 after.pos = 2
+  PASS delivery-pulse               after.pulse = 2
+
+===================================================================
+$ ./run --home work/gsb/bench-delivery receipt gsb-delivery delivery-main
+===================================================================
+  state=pressed
+  plan efforts=['2', '3'] peak=3 assumed=2 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['3', '4']
+  actual_readback=['3', '4'] meets=True
+  before={"blanks": 0, "entered": false, "last": "2", "pos": 0, "product_last": "2", "pulse": 0}
+  after={"blanks": 0, "entered": true, "last": "3", "pos": 2, "product_last": "3", "pulse": 2}
+
+===================================================================
+$ ./run --home work/gsb/bench-delivery bed gsb-delivery
+===================================================================
+  pos=2
+  last=3
+  product_last=3
+  blanks=0
+  pulse=2
+
+===================================================================
+$ ./run --home work/gsb/bench-delivery marks gsb-delivery
+===================================================================
+  {"edition": "gsb-delivery", "marks": [{"depth": "3", "position": 0, "target": "3", "ticket": "delivery-main"}, {"depth": "4", "position": 1, "target": "4", "ticket": "delivery-main"}], "off_spec_count": 0, "product_count": 2}
+
+===================================================================
+$ ./run --home work/gsb/lab received-file gsb-delivery /workspace/work/gsb/out/13-press-delivery.json
+===================================================================
+  {"bound": true, "edition": "gsb-delivery", "expected": "c4df5d87a6f337726bf2ac098fbe7286a9bc0051130287788e580a999093f2db", "file": "13-press-delivery.json", "mode": "preserve", "received": "c4df5d87a6f337726bf2ac098fbe7286a9bc0051130287788e580a999093f2db"}
+  PASS readback-bound               bound = True
+################ 2. infeasible [3,1] full segment -> suspended receipt ################
+
+===================================================================
+$ ./run --home work/gsb/lab pattern /workspace/scenarios/gsb/pattern-hold.json
+===================================================================
+  state=recorded
+
+===================================================================
+$ ./run --home work/gsb/lab receive gsb-hold /workspace/scenarios/gsb/page-pa.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab receive gsb-hold /workspace/scenarios/gsb/page-pb.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab fit gsb-hold
+===================================================================
+  fit memory=1/2 (weighted-least-squares) squares=24 cross=12 min_sse=3
+  evidence=8462711217914e2e…
+  PASS hold-fit                     memory = 1/2
+
+===================================================================
+$ ./run --home work/gsb/lab issue gsb-hold preserve
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/lab export gsb-hold /workspace/work/gsb/bands/gsb-hold.json
+===================================================================
+  {"depth_span": ["1", "3"], "edition": "gsb-hold", "evidence": "8462711217914e2e46b2d6c466a3af658e7f7aabe339b54b3a261307e9f5c243", "limit": "4", "memory": "1/2", "mode": "preserve", "positions": 2, "sample_count": 2, "stock": "cotton", "tape": "4fd9061139c21c863455ba93be3cc4d17137aedb9bf8481b4198d3d5fb58b677"}
+
+===================================================================
+$ ./run --home work/gsb/bench-hold-full install /workspace/work/gsb/bands/gsb-hold.json
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/bench-hold-full mount /workspace/scenarios/gsb/setup-hold-zero.json
+===================================================================
+  state=mounted
+  pos=0
+  last=0
+  product_last=0
+  blanks=0
+  pulse=0
+
+===================================================================
+$ ./run --home work/gsb/bench-hold-full press /workspace/scenarios/gsb/req-hold-full.json
+===================================================================
+  state=suspended
+  plan efforts=['3', '-1/2'] peak=3 assumed=0 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['3', '1']
+  violation@offset 1: required=-1/2 outside [0,4] (below-zero)
+  before={"blanks": 0, "entered": false, "last": "0", "pos": 0, "product_last": "0", "pulse": 0}
+  after={"blanks": 0, "entered": false, "last": "0", "pos": 0, "product_last": "0", "pulse": 0}
+  PASS hold-full-state              state = suspended
+  PASS hold-full-required           violations.0.required = -1/2
+  PASS hold-full-offset             violations.0.offset = 1
+  PASS hold-full-plan               plan.efforts = ["3", "-1/2"]
+  PASS hold-full-pos                after.pos = 0
+  PASS hold-full-last               after.last = 0
+  PASS hold-full-blanks             after.blanks = 0
+  PASS hold-full-pulse              after.pulse = 0
+
+===================================================================
+$ ./run --home work/gsb/bench-hold-full receipt gsb-hold hold-full
+===================================================================
+  state=suspended
+  plan efforts=['3', '-1/2'] peak=3 assumed=0 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['3', '1']
+  violation@offset 1: required=-1/2 outside [0,4] (below-zero)
+  before={"blanks": 0, "entered": false, "last": "0", "pos": 0, "product_last": "0", "pulse": 0}
+  after={"blanks": 0, "entered": false, "last": "0", "pos": 0, "product_last": "0", "pulse": 0}
+  PASS cold replay 30-replay-hold-full is byte-identical to 28-press-hold-full
+
+===================================================================
+$ ./run --home work/gsb/bench-hold-first install /workspace/work/gsb/bands/gsb-hold.json
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/bench-hold-first mount /workspace/scenarios/gsb/setup-hold-zero.json
+===================================================================
+  state=mounted
+  pos=0
+  last=0
+  product_last=0
+  blanks=0
+  pulse=0
+
+===================================================================
+$ ./run --home work/gsb/bench-hold-first press /workspace/scenarios/gsb/req-hold-first.json
+===================================================================
+  state=pressed
+  plan efforts=['3'] peak=3 assumed=0 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['3']
+  actual_readback=['3'] meets=True
+  before={"blanks": 0, "entered": false, "last": "0", "pos": 0, "product_last": "0", "pulse": 0}
+  after={"blanks": 0, "entered": true, "last": "3", "pos": 1, "product_last": "3", "pulse": 1}
+  PASS hold-first-state             state = pressed
+  PASS hold-first-actual            actual = ["3"]
+  PASS hold-first-effort            plan.efforts = ["3"]
+  PASS hold-first-pos               after.pos = 1
+################ 2b. independent metrology deviation keeps the off-spec receipt ################
+
+===================================================================
+$ ./run --home work/gsb/lab pattern /workspace/scenarios/gsb/pattern-drift.json
+===================================================================
+  state=recorded
+
+===================================================================
+$ ./run --home work/gsb/lab receive gsb-drift /workspace/scenarios/gsb/page-pa.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab receive gsb-drift /workspace/scenarios/gsb/page-pb.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab fit gsb-drift
+===================================================================
+  fit memory=1/2 (weighted-least-squares) squares=24 cross=12 min_sse=3
+  evidence=8462711217914e2e…
+
+===================================================================
+$ ./run --home work/gsb/lab issue gsb-drift preserve
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/lab export gsb-drift /workspace/work/gsb/bands/gsb-drift.json
+===================================================================
+  {"depth_span": ["3", "4"], "edition": "gsb-drift", "evidence": "8462711217914e2e46b2d6c466a3af658e7f7aabe339b54b3a261307e9f5c243", "limit": "4", "memory": "1/2", "mode": "preserve", "positions": 2, "sample_count": 2, "stock": "cotton", "tape": "ed8f62e279f19dacb0f776a13ac0693777ffd7e481bafb51747a0180b39fa2d1"}
+
+===================================================================
+$ ./run --home work/gsb/bench-drift install /workspace/work/gsb/bands/gsb-drift.json
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/bench-drift mount /workspace/scenarios/gsb/setup-drift.json
+===================================================================
+  state=mounted
+  pos=0
+  last=2
+  product_last=2
+  blanks=0
+  pulse=0
+
+===================================================================
+$ ./run --home work/gsb/bench-drift press /workspace/scenarios/gsb/req-drift.json
+===================================================================
+  state=off-spec
+  plan efforts=['2', '3'] peak=3 assumed=2 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['3', '4']
+  actual_readback=['5/2', '7/2'] meets=False
+  before={"blanks": 0, "entered": false, "last": "2", "pos": 0, "product_last": "2", "pulse": 0}
+  after={"blanks": 0, "entered": true, "last": "3", "pos": 2, "product_last": "3", "pulse": 2}
+  PASS drift-state                  state = off-spec
+  PASS drift-actual                 actual = ["5/2", "7/2"]
+  PASS drift-max-error              max_error = 1/2
+
+===================================================================
+$ ./run --home work/gsb/bench-drift marks gsb-drift
+===================================================================
+  {"edition": "gsb-drift", "marks": [{"depth": "5/2", "position": 0, "target": "3", "ticket": "drift-readback"}, {"depth": "7/2", "position": 1, "target": "4", "ticket": "drift-readback"}], "off_spec_count": 2, "product_count": 2}
+  PASS drift-off-count              off_spec_count = 2
+
+===================================================================
+$ ./run --home work/gsb/bench-drift receipt gsb-drift drift-readback
+===================================================================
+  state=off-spec
+  plan efforts=['2', '3'] peak=3 assumed=2 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['3', '4']
+  actual_readback=['5/2', '7/2'] meets=False
+  before={"blanks": 0, "entered": false, "last": "2", "pos": 0, "product_last": "2", "pulse": 0}
+  after={"blanks": 0, "entered": true, "last": "3", "pos": 2, "product_last": "3", "pulse": 2}
+################ 3. trade-off: preserve opening load vs one zero-drive wipe (willow) ################
+
+===================================================================
+$ ./run --home work/gsb/lab-keep pattern /workspace/examples/pattern.json
+===================================================================
+  state=recorded
+
+===================================================================
+$ ./run --home work/gsb/lab-keep receive willow /workspace/examples/first.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab-keep receive willow /workspace/examples/rest.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab-keep fit willow
+===================================================================
+  fit memory=1/2 (weighted-least-squares) squares=24 cross=12 min_sse=0
+  evidence=c96450a6297322b2…
+  PASS keep-fit                     memory = 1/2
+
+===================================================================
+$ ./run --home work/gsb/lab-keep issue willow preserve
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/lab-keep export willow /workspace/work/gsb/bands/willow-keep.json
+===================================================================
+  {"depth_span": ["2", "4"], "edition": "willow", "evidence": "c96450a6297322b2a587e46278fbb38cfe0f97bde24053a8176d9d9b687517ee", "limit": "4", "memory": "1/2", "mode": "preserve", "positions": 3, "sample_count": 2, "stock": "cotton", "tape": "5d08b5dcf0496d77a40a6cd3847473e93754808a48cf0bb0f460c43eca401c3d"}
+
+===================================================================
+$ ./run --home work/gsb/bench-keep install /workspace/work/gsb/bands/willow-keep.json
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/bench-keep mount /workspace/scenarios/gsb/setup-trade.json
+===================================================================
+  state=mounted
+  pos=0
+  last=4
+  product_last=4
+  blanks=1
+  pulse=0
+
+===================================================================
+$ ./run --home work/gsb/bench-keep press /workspace/scenarios/gsb/req-trade-keep.json
+===================================================================
+  state=pressed
+  plan efforts=['1', '7/2', '1/4'] peak=7/2 assumed=4 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['3', '4', '2']
+  actual_readback=['3', '4', '2'] meets=True
+  before={"blanks": 1, "entered": false, "last": "4", "pos": 0, "product_last": "4", "pulse": 0}
+  after={"blanks": 1, "entered": true, "last": "1/4", "pos": 3, "product_last": "1/4", "pulse": 3}
+  PASS keep-state                   state = pressed
+  PASS keep-actual                  actual = ["3", "4", "2"]
+  PASS keep-peak                    plan.peak = 7/2
+  PASS keep-efforts                 plan.efforts = ["1", "7/2", "1/4"]
+  PASS keep-wipe                    witness_depth = None
+  PASS keep-blanks                  after.blanks = 1
+  PASS keep-pulse                   after.pulse = 3
+
+===================================================================
+$ ./run --home work/gsb/bench-keep witness-strip willow
+===================================================================
+  {"automatic": [], "edition": "willow", "manual": [], "spent_blanks": 0}
+  PASS keep-spent                   spent_blanks = 0
+
+===================================================================
+$ ./run --home work/gsb/lab-wipe pattern /workspace/examples/pattern.json
+===================================================================
+  state=recorded
+
+===================================================================
+$ ./run --home work/gsb/lab-wipe receive willow /workspace/examples/first.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab-wipe receive willow /workspace/examples/rest.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab-wipe fit willow
+===================================================================
+  fit memory=1/2 (weighted-least-squares) squares=24 cross=12 min_sse=0
+  evidence=c96450a6297322b2…
+
+===================================================================
+$ ./run --home work/gsb/lab-wipe issue willow lower-peak
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/lab-wipe export willow /workspace/work/gsb/bands/willow-wipe.json
+===================================================================
+  {"depth_span": ["2", "4"], "edition": "willow", "evidence": "c96450a6297322b2a587e46278fbb38cfe0f97bde24053a8176d9d9b687517ee", "limit": "4", "memory": "1/2", "mode": "lower-peak", "positions": 3, "sample_count": 2, "stock": "cotton", "tape": "1d761c8b791321b9e34a1b2e28ab47b118bb8f71c8c1370e75180d93a26deb1e"}
+
+===================================================================
+$ ./run --home work/gsb/bench-wipe install /workspace/work/gsb/bands/willow-wipe.json
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/bench-wipe mount /workspace/scenarios/gsb/setup-trade.json
+===================================================================
+  state=mounted
+  pos=0
+  last=4
+  product_last=4
+  blanks=1
+  pulse=0
+
+===================================================================
+$ ./run --home work/gsb/bench-wipe press /workspace/scenarios/gsb/req-trade-wipe.json
+===================================================================
+  state=pressed
+  plan efforts=['3', '5/2', '3/4'] peak=3 assumed=0 prime=True reason=strict-peak-reduction
+  target=['3', '4', '2']
+  actual_readback=['3', '4', '2'] meets=True
+  automatic_wipe_sheet_depth=2
+  before={"blanks": 1, "entered": false, "last": "4", "pos": 0, "product_last": "4", "pulse": 0}
+  after={"blanks": 0, "entered": true, "last": "3/4", "pos": 3, "product_last": "3/4", "pulse": 4}
+  PASS wipe-state                   state = pressed
+  PASS wipe-actual                  actual = ["3", "4", "2"]
+  PASS wipe-prime                   plan.prime = True
+  PASS wipe-reason                  plan.prime_reason = strict-peak-reduction
+  PASS wipe-peak                    plan.peak = 3
+  PASS wipe-efforts                 plan.efforts = ["3", "5/2", "3/4"]
+  PASS wipe-depth                   witness_depth = 2
+  PASS wipe-blanks                  after.blanks = 0
+  PASS wipe-pulse                   after.pulse = 4
+
+===================================================================
+$ ./run --home work/gsb/bench-wipe witness-strip willow
+===================================================================
+  {"automatic": [{"depth": "2", "source": "entry-reset", "ticket": "trade-wipe"}], "edition": "willow", "manual": [], "spent_blanks": 1}
+  PASS wipe-spent                   spent_blanks = 1
+
+===================================================================
+$ ./run --home work/gsb/bench-wipe bed willow
+===================================================================
+  pos=3
+  last=3/4
+  product_last=3/4
+  blanks=0
+  pulse=4
+################ 4. mid-shift legal witness, process restart, suspended remainder, rescue ################
+
+===================================================================
+$ ./run --home work/gsb/lab pattern /workspace/scenarios/gsb/pattern-resume.json
+===================================================================
+  state=recorded
+
+===================================================================
+$ ./run --home work/gsb/lab receive gsb-resume /workspace/scenarios/gsb/page-pa.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab receive gsb-resume /workspace/scenarios/gsb/page-pb.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab fit gsb-resume
+===================================================================
+  fit memory=1/2 (weighted-least-squares) squares=24 cross=12 min_sse=3
+  evidence=8462711217914e2e…
+
+===================================================================
+$ ./run --home work/gsb/lab issue gsb-resume preserve
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/lab export gsb-resume /workspace/work/gsb/bands/gsb-resume.json
+===================================================================
+  {"depth_span": ["1", "3"], "edition": "gsb-resume", "evidence": "8462711217914e2e46b2d6c466a3af658e7f7aabe339b54b3a261307e9f5c243", "limit": "4", "memory": "1/2", "mode": "preserve", "positions": 3, "sample_count": 2, "stock": "cotton", "tape": "ab76ff836c783a93a424db8127de6faf27bc877ddd14937b79d09281307980e7"}
+
+===================================================================
+$ ./run --home work/gsb/bench-resume install /workspace/work/gsb/bands/gsb-resume.json
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/bench-resume mount /workspace/scenarios/gsb/setup-resume.json
+===================================================================
+  state=mounted
+  pos=0
+  last=4
+  product_last=4
+  blanks=2
+  pulse=0
+
+===================================================================
+$ ./run --home work/gsb/bench-resume press /workspace/scenarios/gsb/req-resume-p0.json
+===================================================================
+  state=pressed
+  plan efforts=['1'] peak=1 assumed=4 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['3']
+  actual_readback=['3'] meets=True
+  before={"blanks": 2, "entered": false, "last": "4", "pos": 0, "product_last": "4", "pulse": 0}
+  after={"blanks": 2, "entered": true, "last": "1", "pos": 1, "product_last": "1", "pulse": 1}
+  PASS p0-actual                    actual = ["3"]
+  PASS p0-effort                    plan.efforts = ["1"]
+  PASS p0-pos                       after.pos = 1
+  PASS p0-last                      after.last = 1
+  PASS p0-product-last              after.product_last = 1
+  PASS p0-blanks                    after.blanks = 2
+  PASS p0-pulse                     after.pulse = 1
+
+===================================================================
+$ ./run --home work/gsb/bench-resume witness /workspace/scenarios/gsb/witness-resume-w1.json
+===================================================================
+  state=witnessed
+  actual_readback=9/2 meets=None
+  before={"blanks": 2, "entered": true, "last": "1", "pos": 1, "product_last": "1", "pulse": 1}
+  after={"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}
+  witness_depth=9/2
+  PASS w1-actual                    actual = 9/2
+  PASS w1-last                      after.last = 4
+  PASS w1-product-last              after.product_last = 1
+  PASS w1-blanks                    after.blanks = 1
+  PASS w1-pulse                     after.pulse = 2
+  PASS w1-pos                       after.pos = 1
+--- every ./run invocation is a fresh process; the ledger is reopened here ---
+
+===================================================================
+$ ./run --home work/gsb/bench-resume bed gsb-resume
+===================================================================
+  pos=1
+  last=4
+  product_last=1
+  blanks=1
+  pulse=2
+
+===================================================================
+$ ./run --home work/gsb/bench-resume press /workspace/scenarios/gsb/req-resume-rest-a.json
+===================================================================
+  state=suspended
+  plan efforts=['-1', '5/2'] peak=5/2 assumed=4 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['1', '2']
+  violation@offset 0: required=-1 outside [0,4] (below-zero)
+  before={"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}
+  after={"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}
+  PASS resta-state                  state = suspended
+  PASS resta-required               violations.0.required = -1
+  PASS resta-offset                 violations.0.offset = 0
+  PASS resta-pos                    after.pos = 1
+  PASS resta-last                   after.last = 4
+  PASS resta-product-last           after.product_last = 1
+  PASS resta-blanks                 after.blanks = 1
+  PASS resta-pulse                  after.pulse = 2
+
+===================================================================
+$ ./run --home work/gsb/bench-resume receipt gsb-resume resume-rest-a
+===================================================================
+  state=suspended
+  plan efforts=['-1', '5/2'] peak=5/2 assumed=4 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['1', '2']
+  violation@offset 0: required=-1 outside [0,4] (below-zero)
+  before={"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}
+  after={"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}
+  PASS cold replay 94-replay-rest-a is byte-identical to 92-press-rest-a
+
+===================================================================
+$ ./run --home work/gsb/bench-resume witness /workspace/scenarios/gsb/witness-resume-w2.json
+===================================================================
+  state=witnessed
+  actual_readback=3 meets=None
+  before={"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}
+  after={"blanks": 0, "entered": true, "last": "1", "pos": 1, "product_last": "1", "pulse": 3}
+  witness_depth=3
+  PASS w2-actual                    actual = 3
+  PASS w2-last                      after.last = 1
+  PASS w2-blanks                    after.blanks = 0
+  PASS w2-pulse                     after.pulse = 3
+
+===================================================================
+$ ./run --home work/gsb/bench-resume press /workspace/scenarios/gsb/req-resume-rest-b.json
+===================================================================
+  state=pressed
+  plan efforts=['1/2', '7/4'] peak=7/4 assumed=1 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['1', '2']
+  actual_readback=['1', '2'] meets=True
+  before={"blanks": 0, "entered": true, "last": "1", "pos": 1, "product_last": "1", "pulse": 3}
+  after={"blanks": 0, "entered": true, "last": "7/4", "pos": 3, "product_last": "7/4", "pulse": 5}
+  PASS restb-state                  state = pressed
+  PASS restb-actual                 actual = ["1", "2"]
+  PASS restb-efforts                plan.efforts = ["1/2", "7/4"]
+  PASS restb-pos                    after.pos = 3
+  PASS restb-last                   after.last = 7/4
+  PASS restb-pulse                  after.pulse = 5
+  PASS restb-blanks                 after.blanks = 0
+--- cold readback of every finished product, witness and suspended ticket ---
+
+===================================================================
+$ ./run --home work/gsb/bench-resume receipt gsb-resume resume-p0
+===================================================================
+  state=pressed
+  plan efforts=['1'] peak=1 assumed=4 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['3']
+  actual_readback=['3'] meets=True
+  before={"blanks": 2, "entered": false, "last": "4", "pos": 0, "product_last": "4", "pulse": 0}
+  after={"blanks": 2, "entered": true, "last": "1", "pos": 1, "product_last": "1", "pulse": 1}
+
+===================================================================
+$ ./run --home work/gsb/bench-resume receipt gsb-resume resume-w1
+===================================================================
+  state=witnessed
+  actual_readback=9/2 meets=None
+  before={"blanks": 2, "entered": true, "last": "1", "pos": 1, "product_last": "1", "pulse": 1}
+  after={"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}
+  witness_depth=9/2
+
+===================================================================
+$ ./run --home work/gsb/bench-resume receipt gsb-resume resume-rest-a
+===================================================================
+  state=suspended
+  plan efforts=['-1', '5/2'] peak=5/2 assumed=4 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['1', '2']
+  violation@offset 0: required=-1 outside [0,4] (below-zero)
+  before={"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}
+  after={"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}
+
+===================================================================
+$ ./run --home work/gsb/bench-resume receipt gsb-resume resume-w2
+===================================================================
+  state=witnessed
+  actual_readback=3 meets=None
+  before={"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}
+  after={"blanks": 0, "entered": true, "last": "1", "pos": 1, "product_last": "1", "pulse": 3}
+  witness_depth=3
+
+===================================================================
+$ ./run --home work/gsb/bench-resume receipt gsb-resume resume-rest-b
+===================================================================
+  state=pressed
+  plan efforts=['1/2', '7/4'] peak=7/4 assumed=1 prime=False reason=preserve-mode-or-not-opening-or-no-blank
+  target=['1', '2']
+  actual_readback=['1', '2'] meets=True
+  before={"blanks": 0, "entered": true, "last": "1", "pos": 1, "product_last": "1", "pulse": 3}
+  after={"blanks": 0, "entered": true, "last": "7/4", "pos": 3, "product_last": "7/4", "pulse": 5}
+  PASS cold replay 98-replay-p0 is byte-identical to 89-press-p0
+  PASS cold replay 99-replay-w1 is byte-identical to 90-witness-w1
+  PASS cold replay 100-replay-rest-b is byte-identical to 96-press-rest-b
+  PASS cold replay 101-replay-w2 is byte-identical to 95-witness-w2
+
+===================================================================
+$ ./run --home work/gsb/bench-resume bed gsb-resume
+===================================================================
+  pos=3
+  last=7/4
+  product_last=7/4
+  blanks=0
+  pulse=5
+  PASS final-pos                    pos = 3
+  PASS final-pulse                  pulse = 5
+  PASS final-blanks                 blanks = 0
+
+===================================================================
+$ ./run --home work/gsb/bench-resume marks gsb-resume
+===================================================================
+  {"edition": "gsb-resume", "marks": [{"depth": "3", "position": 0, "target": "3", "ticket": "resume-p0"}, {"depth": "1", "position": 1, "target": "1", "ticket": "resume-rest-b"}, {"depth": "2", "position": 2, "target": "2", "ticket": "resume-rest-b"}], "off_spec_count": 0, "product_count": 3}
+  PASS resume-off                   off_spec_count = 0
+
+===================================================================
+$ ./run --home work/gsb/bench-resume witness-strip gsb-resume
+===================================================================
+  {"automatic": [], "edition": "gsb-resume", "manual": [{"depth": "9/2", "source": "manual-witness", "ticket": "resume-w1"}, {"depth": "3", "source": "manual-witness", "ticket": "resume-w2"}], "spent_blanks": 2}
+  PASS resume-spent                 spent_blanks = 2
+
+===================================================================
+$ ./run --home work/gsb/bench-resume history gsb-resume
+===================================================================
+  {"actions": [{"actual": ["3"], "after": {"blanks": 2, "entered": true, "last": "1", "pos": 1, "product_last": "1", "pulse": 1}, "before": {"blanks": 2, "entered": false, "last": "4", "pos": 0, "product_last": "4", "pulse": 0}, "certificate": "7ff49e3b2d3a4fb2660f9ddd4cc449de1c76698f1eb466a0a81d3690e3d14354", "edition": "gsb-resume", "error": ["0"], "kind": "product", "max_error": "0", "meets_design": true, "plan": {"assumed": "4", "clips": [], "efforts": ["1"], "peak": "1", "prime": false, "prime_reason": "preserve-mode-or-not-opening-or-no-blank", "state": "ready", "violations": []}, "span": 1, "start": 0, "state": "pressed", "tape": "ab76ff836c783a93a424db8127de6faf27bc877ddd14937b79d09281307980e7", "target": ["3"], "ticket": "resume-p0", "witness_depth": null}, {"actual": "9/2", "after": {"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}, "before": {"blanks": 2, "entered": true, "last": "1", "pos": 1, "product_last": "1", "pulse": 1}, "certificate": "7ff49e3b2d3a4fb2660f9ddd4cc449de1c76698f1eb466a0a81d3690e3d14354", "edition": "gsb-resume", "effort": "4", "kind": "witness", "state": "witnessed", "tape": "ab76ff836c783a93a424db8127de6faf27bc877ddd14937b79d09281307980e7", "ticket": "resume-w1"}, {"after": {"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}, "before": {"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}, "certificate": "7ff49e3b2d3a4fb2660f9ddd4cc449de1c76698f1eb466a0a81d3690e3d14354", "edition": "gsb-resume", "kind": "product", "plan": {"assumed": "4", "clips": [{"effort": "0", "offset": 0, "required": "-1"}], "efforts": ["-1", "5/2"], "peak": "5/2", "prime": false, "prime_reason": "preserve-mode-or-not-opening-or-no-blank", "state": "suspended", "violations": [{"allowed_high": "4", "allowed_low": "0", "clipped_effort": "0", "offset": 0, "required": "-1", "side": "below-zero"}]}, "reason": "segment-has-no-compliant-drive", "span": 2, "start": 1, "state": "suspended", "tape": "ab76ff836c783a93a424db8127de6faf27bc877ddd14937b79d09281307980e7", "target": ["1", "2"], "ticket": "resume-rest-a", "violations": [{"allowed_high": "4", "allowed_low": "0", "clipped_effort": "0", "offset": 0, "required": "-1", "side": "below-zero"}]}, {"actual": "3", "after": {"blanks": 0, "entered": true, "last": "1", "pos": 1, "product_last": "1", "pulse": 3}, "before": {"blanks": 1, "entered": true, "last": "4", "pos": 1, "product_last": "1", "pulse": 2}, "certificate": "7ff49e3b2d3a4fb2660f9ddd4cc449de1c76698f1eb466a0a81d3690e3d14354", "edition": "gsb-resume", "effort": "1", "kind": "witness", "state": "witnessed", "tape": "ab76ff836c783a93a424db8127de6faf27bc877ddd14937b79d09281307980e7", "ticket": "resume-w2"}, {"actual": ["1", "2"], "after": {"blanks": 0, "entered": true, "last": "7/4", "pos": 3, "product_last": "7/4", "pulse": 5}, "before": {"blanks": 0, "entered": true, "last": "1", "pos": 1, "product_last": "1", "pulse": 3}, "certificate": "7ff49e3b2d3a4fb2660f9ddd4cc449de1c76698f1eb466a0a81d3690e3d14354", "edition": "gsb-resume", "error": ["0", "0"], "kind": "product", "max_error": "0", "meets_design": true, "plan": {"assumed": "1", "clips": [], "efforts": ["1/2", "7/4"], "peak": "7/4", "prime": false, "prime_reason": "preserve-mode-or-not-opening-or-no-blank", "state": "ready", "violations": []}, "span": 2, "start": 1, "state": "pressed", "tape": "ab76ff836c783a93a424db8127de6faf27bc877ddd14937b79d09281307980e7", "target": ["1", "2"], "ticket": "resume-rest-b", "witness_depth": null}], "edition": "gsb-resume"}
+  PASS history-actions              actions.4.ticket = resume-rest-b
+################ 5. live HTTP: install already-signed tape into another room, press + readback ################
+
+===================================================================
+$ ./run --home work/gsb/bench-http install /workspace/work/gsb/bands/gsb-delivery.json
+===================================================================
+  state=installed
+
+===================================================================
+$ ./run --home work/gsb/bench-http mount /workspace/scenarios/gsb/setup-http.json
+===================================================================
+  state=mounted
+  pos=0
+  last=2
+  product_last=2
+  blanks=1
+  pulse=0
+  {
+      "bed": {
+          "blanks": 0,
+          "edition": "gsb-delivery",
+          "entered": true,
+          "last": "4",
+          "pos": 2,
+          "product_last": "3",
+          "pulse": 3
+      },
+      "bed_http_status": 200,
+      "health": {
+          "status": "ok"
+      },
+      "press": {
+          "actual": [
+              "3",
+              "4"
+          ],
+          "after": {
+              "blanks": 1,
+              "entered": true,
+              "last": "3",
+              "pos": 2,
+              "product_last": "3",
+              "pulse": 2
+          },
+          "before": {
+              "blanks": 1,
+              "entered": false,
+              "last": "2",
+              "pos": 0,
+              "product_last": "2",
+              "pulse": 0
+          },
+          "certificate": "770e37f4d3e94c92ddf0524a89765fdccb27fa182de3c014aeee48fad0998b63",
+          "edition": "gsb-delivery",
+          "error": [
+              "0",
+              "0"
+          ],
+          "kind": "product",
+          "max_error": "0",
+          "meets_design": true,
+          "plan": {
+              "assumed": "2",
+              "clips": [],
+              "efforts": [
+                  "2",
+                  "3"
+              ],
+              "peak": "3",
+              "prime": false,
+              "prime_reason": "preserve-mode-or-not-opening-or-no-blank",
+              "state": "ready",
+              "violations": []
+          },
+          "span": 2,
+          "start": 0,
+          "state": "pressed",
+          "tape": "c4df5d87a6f337726bf2ac098fbe7286a9bc0051130287788e580a999093f2db",
+          "target": [
+              "3",
+              "4"
+          ],
+          "ticket": "http-main",
+          "witness_depth": null
+      },
+      "press_http_status": 200,
+      "press_receipt_http_status": 200,
+      "press_receipt_readback": {
+          "actual": [
+              "3",
+              "4"
+          ],
+          "after": {
+              "blanks": 1,
+              "entered": true,
+              "last": "3",
+              "pos": 2,
+              "product_last": "3",
+              "pulse": 2
+          },
+          "before": {
+              "blanks": 1,
+              "entered": false,
+              "last": "2",
+              "pos": 0,
+              "product_last": "2",
+              "pulse": 0
+          },
+          "certificate": "770e37f4d3e94c92ddf0524a89765fdccb27fa182de3c014aeee48fad0998b63",
+          "edition": "gsb-delivery",
+          "error": [
+              "0",
+              "0"
+          ],
+          "kind": "product",
+          "max_error": "0",
+          "meets_design": true,
+          "plan": {
+              "assumed": "2",
+              "clips": [],
+              "efforts": [
+                  "2",
+                  "3"
+              ],
+              "peak": "3",
+              "prime": false,
+              "prime_reason": "preserve-mode-or-not-opening-or-no-blank",
+              "state": "ready",
+              "violations": []
+          },
+          "span": 2,
+          "start": 0,
+          "state": "pressed",
+          "tape": "c4df5d87a6f337726bf2ac098fbe7286a9bc0051130287788e580a999093f2db",
+          "target": [
+              "3",
+              "4"
+          ],
+          "ticket": "http-main",
+          "witness_depth": null
+      },
+      "press_replay_equal": true,
+      "routes": [
+          "GET /healthz",
+          "GET /routes",
+          "GET /tapes/{edition}",
+          "GET /model/{edition}",
+          "GET /bed/{edition}",
+          "GET /receipt/{edition}/{ticket}",
+          "POST /press",
+          "POST /witness"
+      ],
+      "witness": {
+          "actual": "11/2",
+          "after": {
+              "blanks": 0,
+              "entered": true,
+              "last": "4",
+              "pos": 2,
+              "product_last": "3",
+              "pulse": 3
+          },
+          "before": {
+              "blanks": 1,
+              "entered": true,
+              "last": "3",
+              "pos": 2,
+              "product_last": "3",
+              "pulse": 2
+          },
+          "certificate": "770e37f4d3e94c92ddf0524a89765fdccb27fa182de3c014aeee48fad0998b63",
+          "edition": "gsb-delivery",
+          "effort": "4",
+          "kind": "witness",
+          "state": "witnessed",
+          "tape": "c4df5d87a6f337726bf2ac098fbe7286a9bc0051130287788e580a999093f2db",
+          "ticket": "http-w1"
+      },
+      "witness_http_status": 200,
+      "witness_receipt_readback_equal": true
+  }
+  PASS http-press-state             press.state = pressed
+  PASS http-press-actual            press.actual = ["3", "4"]
+  PASS http-witness-actual          witness.actual = 11/2
+  PASS http-replay-equal            press_replay_equal = True
+################ 5b. evidence that cannot identify the coefficient, and out-of-range fits ################
+
+===================================================================
+$ ./run --home work/gsb/lab-pending pattern /workspace/scenarios/gsb/pattern-pending.json
+===================================================================
+  state=recorded
+
+===================================================================
+$ ./run --home work/gsb/lab-pending receive gsb-pending /workspace/scenarios/gsb/page-pending-a.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab-pending receive gsb-pending /workspace/scenarios/gsb/page-pending-b.json
+===================================================================
+  state=accepted
+  PASS 133-fit-pending rejected (exit 2): {"error":"no witnessed previous drive: the common coefficient is not identifiable from this evidence; collect a discriminating remeasure (待补)"}
+  PASS 134-issue-pending rejected (exit 2): {"error":"no witnessed previous drive: the common coefficient is not identifiable from this evidence; collect a discriminating remeasure (待补)"}
+
+===================================================================
+$ ./run --home work/gsb/lab-pending tape-due
+===================================================================
+  {"installed": [], "pending": ["gsb-pending"], "registered": 1}
+  PASS pending-due                  pending.0 = gsb-pending
+
+===================================================================
+$ ./run --home work/gsb/lab-badcoef pattern /workspace/scenarios/gsb/pattern-badcoef.json
+===================================================================
+  state=recorded
+
+===================================================================
+$ ./run --home work/gsb/lab-badcoef receive gsb-badcoef /workspace/scenarios/gsb/page-bad-a.json
+===================================================================
+  state=accepted
+
+===================================================================
+$ ./run --home work/gsb/lab-badcoef receive gsb-badcoef /workspace/scenarios/gsb/page-bad-b.json
+===================================================================
+  state=accepted
+  PASS 143-fit-badcoef rejected (exit 2): {"error":"weighted least-squares coefficient 2 is outside the instrument certification range [0,1]; refuse to issue a tape and do not substitute a default coefficient"}
+  PASS 144-issue-badcoef rejected (exit 2): {"error":"weighted least-squares coefficient 2 is outside the instrument certification range [0,1]; refuse to issue a tape and do not substitute a default coefficient"}
+
+===================================================================
+$ ./run --home work/gsb/lab-badcoef tape-due
+===================================================================
+  {"installed": [], "pending": ["gsb-badcoef"], "registered": 1}
+  PASS badcoef-due                  pending.0 = gsb-badcoef
+################ 6. assertive in-process shift gate and full unit suite ################
+  PASS shift-drill-ok               ok = True
+--- python3 -m unittest discover tests ---
+........................................................................
+----------------------------------------------------------------------
+Ran 72 tests in 1.619s
+
+OK
+
+===================================================================
+GSB rehearsal complete: 109 shell assertions passed.
+Raw receipts and transcripts: /workspace/work/gsb/out
+Signed bands:                /workspace/work/gsb/bands
+Plate room ledger:           /workspace/work/gsb/lab
+Press room ledgers:          /workspace/work/gsb/bench-*
+===================================================================

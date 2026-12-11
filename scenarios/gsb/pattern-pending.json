@@ -1,0 +1,7 @@
+{
+  "edition": "gsb-pending",
+  "stock": "cotton",
+  "depths": [3, 1],
+  "coupons": ["pa", "pb"],
+  "limit": 4
+}

@@ -1,0 +1,7 @@
+{
+  "edition": "gsb-drift",
+  "stock": "cotton",
+  "depths": [3, 4],
+  "coupons": ["pa", "pb"],
+  "limit": 4
+}

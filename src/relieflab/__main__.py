@@ -50,7 +50,8 @@ TASKS = {
     'history':(Bed,'history','edition'), 'certificate':(Bed,'witness_record','edition'),
 }
 DRILLS = {'demo':'demo','fault-replay':'fault','reorder-demo':'reorder','witness-demo':'witness',
-          'workstation-demo':'workstation','bench':'bench','total-demo':'total','parcel-demo':'parcel_demo','witness-replay':'replay_witness','segment-demo':'segment_demo'}
+          'workstation-demo':'workstation','bench':'bench','total-demo':'total','parcel-demo':'parcel_demo','witness-replay':'replay_witness','segment-demo':'segment_demo',
+          'shift':'shift','shift-proofs':'shift_proofs'}
 
 
 def convert(option):

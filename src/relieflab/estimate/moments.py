@@ -45,13 +45,26 @@ def combine(rows):
 
 
 def fitted_memory(rows):
-    per_coupon = [(depth-effort)/prior for _,_,prior,effort,depth,_ in map(vector,rows) if prior]
-    if not per_coupon:
-        raise Stop('no witnessed previous drive in active coupons')
-    result = sum(per_coupon)/len(per_coupon)
-    if not 0<=result<=1:
-        raise Stop('fitted memory exceeds equipment scale')
-    return result
+    """Single common carry coefficient by weight-weighted least squares.
+
+    The physical model is ``depth = effort + coefficient * previous`` for every
+    valid physical coupon in the batch.  Minimising
+    ``sum(weight * (depth - effort - c*previous)^2)`` gives the exact ratio of
+    the pooled cross moment to the pooled incoming-drive square moment
+    (``cross / squares``).  The former unweighted mean of per-coupon ratios is
+    only correct when every coupon shares one ratio; it ignores the mandated
+    sample weights and must not be used for issuance.
+    """
+    stats = combine(rows)
+    if stats.squares == 0:
+        raise Stop('no witnessed previous drive: the common coefficient is not '
+                   'identifiable from this evidence; collect a discriminating remeasure (待补)')
+    coefficient = stats.cross / stats.squares
+    if not 0 <= coefficient <= 1:
+        raise Stop(f'weighted least-squares coefficient {coefficient} is outside the '
+                   'instrument certification range [0,1]; refuse to issue a tape and '
+                   'do not substitute a default coefficient')
+    return coefficient
 
 
 def response(row, coefficient):

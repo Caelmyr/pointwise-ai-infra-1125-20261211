@@ -1,0 +1,1 @@
+{"edition":"gsb-drift","estimator":"weighted-least-squares","evidence":"8462711217914e2e46b2d6c466a3af658e7f7aabe339b54b3a261307e9f5c243","identifiable":true,"joint_statistics":{"cross":"12","incoming_squared":"24","mass":"3","observations":2,"offset_squared":"9"},"memory":"1/2","objective":"weighted_squared_prediction_error","support":2,"weighted_minimum_square_error":"3"}

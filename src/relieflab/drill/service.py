@@ -17,6 +17,7 @@ from .fixtures import EDITION,fragments,pattern,product,setup,witness
 class Drill:
     def __init__(self, place):
         root = Path(place)
+        self.root = root
         self.calibrator = root/'data'
         self.station = root/'press'
         self.artifact = root/'edition.json'
@@ -137,3 +138,13 @@ class Drill:
         second = cold.press(product('ending',2,2))
         return {'first':first,'second':second,'same_tape':first['tape']==second['tape']==expected['tape'],
                 'journal':cold.totals(EDITION)}
+
+    def shift(self):
+        """Assertive GSB shift: WLS issuance, suspension, wipe trade-off, witness resume."""
+        from relieflab.shift_rehearsal import run_shift
+        return run_shift(Path(self.root) / 'shift')
+
+    def shift_proofs(self):
+        """Robustness matrix for the two task proofs across pages, order and masks."""
+        from relieflab.shift_rehearsal import proof_robustness
+        return proof_robustness(Path(self.root) / 'shift-proofs')

@@ -1,0 +1,15 @@
+{
+  "fragment": "page-pa",
+  "stock": "cotton",
+  "samples": [
+    {
+      "coupon": "pa",
+      "revision": 1,
+      "previous": 2,
+      "effort": 1,
+      "depth": 3,
+      "weight": 2,
+      "visible": true
+    }
+  ]
+}

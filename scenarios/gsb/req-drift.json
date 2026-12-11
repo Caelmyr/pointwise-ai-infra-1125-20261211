@@ -1,0 +1,6 @@
+{
+  "edition": "gsb-drift",
+  "ticket": "drift-readback",
+  "start": 0,
+  "span": 2
+}

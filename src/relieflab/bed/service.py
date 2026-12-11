@@ -70,7 +70,14 @@ class Bed:
         candidate = strategy(tape,state,values)
         description = public(candidate)
         if candidate['state']!='ready':
-            return {'state':'drive-hold','plan':description,'target':list(map(str,values))},state
+            # No compliant drive exists for the whole segment under the issued
+            # coefficient and the station's current physical last beat.  Leave
+            # a journaled, re-readable suspension receipt; the band cursor, the
+            # device last beat, witness sheets and pulse count stay untouched.
+            return {'state':'suspended',
+                    'reason':'segment-has-no-compliant-drive',
+                    'plan':description,'target':list(map(str,values)),
+                    'violations':description.get('violations',[])},state
         prior = state['last']
         blank = None
         if candidate['prime']:

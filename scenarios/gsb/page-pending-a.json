@@ -1,0 +1,15 @@
+{
+  "fragment": "page-pending-a",
+  "stock": "cotton",
+  "samples": [
+    {
+      "coupon": "pa",
+      "revision": 1,
+      "previous": 0,
+      "effort": 1,
+      "depth": 3,
+      "weight": 2,
+      "visible": true
+    }
+  ]
+}

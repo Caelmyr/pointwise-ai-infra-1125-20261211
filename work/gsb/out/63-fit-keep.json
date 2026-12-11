@@ -1,0 +1,1 @@
+{"edition":"willow","estimator":"weighted-least-squares","evidence":"c96450a6297322b2a587e46278fbb38cfe0f97bde24053a8176d9d9b687517ee","identifiable":true,"joint_statistics":{"cross":"12","incoming_squared":"24","mass":"3","observations":2,"offset_squared":"6"},"memory":"1/2","objective":"weighted_squared_prediction_error","support":2,"weighted_minimum_square_error":"0"}

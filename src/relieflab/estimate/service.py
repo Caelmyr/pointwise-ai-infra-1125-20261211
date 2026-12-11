@@ -17,10 +17,13 @@ class Estimate:
 
     def fit(self, edition):
         audit = self.active(edition)
-        memory = fitted_memory(audit['active'])
         moments = combine(audit['active'])
+        memory = fitted_memory(audit['active'])
+        minimum_error = moments.residual - moments.cross**2/moments.squares if moments.squares else None
         return {'edition':edition,'evidence':audit['evidence'],'memory':str(memory),
-                'support':moments.n,'joint_statistics':moments.values()}
+                'estimator':'weighted-least-squares','objective':'weighted_squared_prediction_error',
+                'weighted_minimum_square_error':str(minimum_error) if minimum_error is not None else None,
+                'identifiable':moments.squares>0,'support':moments.n,'joint_statistics':moments.values()}
 
     def residual(self, edition):
         audit = self.active(edition)
