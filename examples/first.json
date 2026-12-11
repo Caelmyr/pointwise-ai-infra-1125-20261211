@@ -1,0 +1,15 @@
+{
+  "fragment": "first",
+  "stock": "cotton",
+  "samples": [
+    {
+      "coupon": "near",
+      "previous": 2,
+      "effort": 1,
+      "depth": 2,
+      "weight": 2,
+      "revision": 1,
+      "visible": true
+    }
+  ]
+}

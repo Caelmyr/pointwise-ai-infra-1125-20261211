@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+origin=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+PYTHONPATH="$origin/src" PYTHONDONTWRITEBYTECODE=1 exec python3 -B -m relieflab "$@"

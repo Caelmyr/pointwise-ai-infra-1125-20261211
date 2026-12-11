@@ -1,0 +1,14 @@
+{
+  "edition": "willow",
+  "stock": "cotton",
+  "depths": [
+    3,
+    4,
+    2
+  ],
+  "coupons": [
+    "near",
+    "far"
+  ],
+  "limit": 4
+}
